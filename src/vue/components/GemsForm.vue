@@ -72,6 +72,10 @@ const props = defineProps({
       required: false,
       default: false,
     },
+    structure: {
+      type: Object,
+      default: null,
+    },
     submitLabel: {
       type: String,
       default: 'Save',
@@ -104,11 +108,18 @@ const { getInitialFormValues, validation, validationRules, validate } = useGemsF
 const serverValidation = ref({});
 
 const getEndpointStructure = (async () => {
-  const model = modelRepository.getEndpointModel(props.resource, props.endpoint);
-  console.log(model);
-  const modelStructure = await model.structure();
-  console.log(modelStructure);
-  structure.value = modelStructure;
+  if (props.structure !== null) {
+    structure.value = props.structure;
+  } else {
+    const model = modelRepository.getEndpointModel(props.resource, props.endpoint);
+    structure.value = await model.structure();
+  }
+
+  Object.keys(structure.value).forEach((key) => {
+    if (!('label' in structure.value[key]) && !('elementClass' in structure.value[key])) {
+      structure.value[key]['elementClass'] = 'hidden';
+    }
+  })
 
   if (props.edit === false) {
     formData.value = getInitialFormValues();
