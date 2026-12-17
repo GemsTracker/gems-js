@@ -27,6 +27,9 @@ export default {
       if ('multiOptionSettings' in props.options) {
         return 'select';
       }
+      if (!('label' in props.options)) {
+        return 'hidden';
+      }
       return 'text';
     });
 
