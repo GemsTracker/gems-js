@@ -1,14 +1,14 @@
 <template>
   <div v-if="hasFilterColumns" class="search">
     <base-form :structure="filterColumns" form-type="inline" />
-    <div class="panel">
+    <div class="search-buttons panel">
       <button @click="search"
-        class="!ml-4 border rounded bg-green-600 text-white p-1 px-2 hover:bg-green-700"
+        class="btn btn-success"
         >
         {{ t('Search') }}
       </button>
       <button @click="reset"
-        class="reset-button !ml-4 border rounded bg-[var(--secondary-color)] text-white p-1 px-2 hover:bg-[var(--primary-color)]"
+        class="reset-button actionlink btn"
         >
         {{  t('Reset search') }}
       </button>

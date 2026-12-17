@@ -1,24 +1,26 @@
 <template>
   <div>
     <data-table-search-form v-if="hasSearchFields"/>
-    <table class="table browser data-table min-w-full block md:table border-collapse" role="table">
-      <data-table-header :headers="transformedHeaders"/>
-      <tbody v-if="loading" class="loading">
-        <tr>
-          <td :colspan="transformedHeaders.length" class="text-center">
-            <loading-screen />
-          </td>
-        </tr>
-      </tbody>
-      <data-table-body :headers="transformedHeaders" :data="data"/>
-      <tfoot>
-      <table-pagination
-          v-model:page="page"
-          v-model:per-page="perPage"
-          :total-count="totalCount"
-          :colspan="transformedHeaders.length"/>
-      </tfoot>
-    </table>
+    <div class="data-table-container">
+      <table class="table browser data-table">
+        <data-table-header :headers="transformedHeaders"/>
+        <tbody v-if="loading" class="loading">
+          <tr>
+            <td :colspan="transformedHeaders.length" class="text-center">
+              <loading-screen />
+            </td>
+          </tr>
+        </tbody>
+        <data-table-body :headers="transformedHeaders" :data="data"/>
+        <tfoot>
+        <table-pagination
+            v-model:page="page"
+            v-model:per-page="perPage"
+            :total-count="totalCount"
+            :colspan="transformedHeaders.length"/>
+        </tfoot>
+      </table>
+    </div>
   </div>
 </template>
 <script setup>

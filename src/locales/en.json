@@ -29,9 +29,11 @@
   "Phone number": "Phone number",
   "Print": "Print",
   "Progress": "Progress",
+  "Reset search": "Reset search",
   "Restore track!": "Restore track!",
   "Row": "Row",
   "Save": "Save",
+  "Search": "Search",
   "Show": "Show",
   "Show patient": "Show patient",
   "Show token": "Show token",
@@ -54,6 +56,18 @@
       "edit-manual": "Edit manual",
       "value": "Value",
       "variableOption": "-- Variable --"
+    }
+  },
+  "validation": {
+    "required": "{name} is required and can't be empty"
+  },
+  "data-table": {
+    "pagination": {
+      "first": "First",
+      "previous": "Previous",
+      "next": "Next",
+      "last": "Last",
+      "progression": "{start} - {end} of {total}"
     }
   }
 }
