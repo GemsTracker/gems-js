@@ -9,46 +9,32 @@
     </li>
   </ul>
 </template>
-<script>
+<script setup>
 import { computed, onMounted, ref } from 'vue';
 import useGetModelRepository from '../../functions/modelRepository';
 import usePatientStore from '../../stores/patientStore';
 import useUrlHelper from '../../functions/urlHelper';
 
-export default {
-  setup() {
-    const patientStore = usePatientStore();
+const patientStore = usePatientStore();
 
-    const { getRespondentShowUrl } = useUrlHelper();
+const { getRespondentShowUrl } = useUrlHelper();
 
-    const { getModelRepository } = useGetModelRepository();
-    const modelRepository = getModelRepository();
-    const otherOrgModel = modelRepository.getEndpointModel(
-      'other-patient-numbers',
-      `other-patient-numbers/${patientStore.patientNr}/${patientStore.organizationId}`,
-      [],
-    );
+const { getModelRepository } = useGetModelRepository();
+const modelRepository = getModelRepository();
+const otherOrgModel = modelRepository.getEndpointModel(
+  'other-patient-numbers',
+  `other-patient-numbers/${patientStore.patientNr}/${patientStore.organizationId}`,
+  [],
+);
 
-    const organizations = ref([]);
+const organizations = ref([]);
 
-    const currentOrganizationId = computed(() => patientStore.organizationId);
+const currentOrganizationId = computed(() => patientStore.organizationId);
 
-    /* const setCurrentOrganization = ((organizationId) => {
-      patientStore.setOrganizationId(organizationId);
-    }); */
-
-    onMounted(async () => {
-      organizations.value = await otherOrgModel.all({
-        detailed: 1,
-        'allowed-organizations': 1,
-      });
-    });
-
-    return {
-      currentOrganizationId,
-      getRespondentShowUrl,
-      organizations,
-    };
-  },
-};
+onMounted(async () => {
+  organizations.value = await otherOrgModel.all({
+    detailed: 1,
+    'allowed-organizations': 1,
+  });
+});
 </script>
