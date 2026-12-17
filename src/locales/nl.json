@@ -29,10 +29,12 @@
   "Phone number": "Telefoonnummer",
   "Print": "Afdrukken",
   "Progress": "Voortgang",
+  "Reset search": "Herstart zoeken",
   "Restore track!": "Herstel traject!",
   "Row": "Rij",
   "Save": "Opslaan",
   "Show": "Toon",
+  "Search": "Zoeken",
   "Show patient": "Toon pati\u00ebnt",
   "Show token": "Toon kenmerk",
   "Staff": "Medewerkers",
@@ -54,6 +56,18 @@
       "edit-manual": "Wijzig handmatig",
       "value": "Waarde",
       "variableOption": "-- Variabel --"
+    }
+  },
+  "validation": {
+    "required": "{name} is verplicht en kan niet leeg zijn"
+  },
+  "data-table": {
+    "pagination": {
+      "first": "Eerste",
+      "previous": "Vorige",
+      "next": "Volgende",
+      "last": "Laatste",
+      "progression": "{start} - {end} van {total}"
     }
   }
 }

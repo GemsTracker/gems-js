@@ -79,64 +79,52 @@ export default defineStore('modelRepository', {
 
     deleteModelData(modelName, { endpoint, data }) {
       const api = new Api({ apiUrl: this.apiUrl, endpoint, locale: this.locale });
-      const apiCall = api.delete(data)
-        .then((responseData) => responseData);
-      return apiCall;
+      return api.delete(data);
     },
 
     insertModelData(modelName, { endpoint, data }) {
       const api = new Api({ apiUrl: this.apiUrl, endpoint, locale: this.locale });
-      const apiCall = api.insert(data)
+      return api.insert(data)
         .then((returnData) => {
-          if ('location' in returnData.headers) {
+          if (returnData?.headers && 'location' in returnData.headers) {
             const result = returnData.headers.location
-                .replace(this.apiUrl, '')
-                .replace(endpoint, '')
-                .split('/') // Split by '/'
-                .filter(entry => entry !== ''); // Remove empty entries
+              .replace(this.apiUrl, '')
+              .replace(endpoint, '')
+              .split('/') // Split by '/'
+              .filter(entry => entry !== ''); // Remove empty entries
 
-            return { ...returnData, ...{ newId: result } };
+            return { ...returnData, newId: result };
           }
           return returnData;
         });
-      return apiCall;
     },
 
     updateModelData(modelName, { endpoint, data, filters }) {
       const api = new Api({ apiUrl: this.apiUrl, endpoint, locale: this.locale });
-      const apiCall = api.update(data, filters)
-        .then((returnData) => returnData);
-      return apiCall;
+      return api.update(data, filters);
     },
 
     getModelData(modelName, {
-      endpoint, groupBy, idField, id, storeOne, filters, loadingHash, perPage, page/* callback, */
+      endpoint, groupBy, idField, id, storeOne, filters, loadingHash, perPage, page
     }) {
       const api = new Api({ apiUrl: this.apiUrl, endpoint, locale: this.locale });
       this.modelData[modelName].loading = true;
       const fullFilters = { ...filters };
       if (perPage) {
-        fullFilters['per_page'] = perPage;
+        fullFilters.per_page = perPage;
       }
       if (page) {
-        fullFilters['page'] = page;
+        fullFilters.page = page;
       }
-      const apiCall = api.load(fullFilters)
+      return api.load(fullFilters)
         .then((response) => {
-          if (response === null) {
+          if (response === null || response.data === null) {
             return {
               data: null,
               totalCount: null
             };
           }
           const { data, headers } = response;
-
-          if (data === null ) {
-            return {
-              data: null,
-              totalCount: null
-            };
-          }
           let returnData = data;
           if (perPage == null) {
             perPage = returnData.length;
@@ -154,13 +142,6 @@ export default defineStore('modelRepository', {
             [returnData] = Object.values(returnData);
           }
 
-          if (loadingHash !== null) {
-            let paginatedHash = `${loadingHash}_${perPage}_${page}`;
-
-            this.modelData[modelName].data[paginatedHash] = returnData;
-            this.modelData[modelName].headers[loadingHash] = headers;
-          }
-
           const returnInfo = {
             data: returnData,
             totalCount: null,
@@ -169,22 +150,23 @@ export default defineStore('modelRepository', {
           if ('x-total-count' in headers) {
             returnInfo.totalCount = Number(headers['x-total-count']);
           }
+          if (loadingHash !== null) {
+            this.modelData[modelName].data[loadingHash] = returnInfo;
+            this.modelData[modelName].headers[loadingHash] = headers;
+          }
           return returnInfo;
-        });
-
-      return apiCall;
+        })
+          .finally(() => {
+            this.modelData[modelName].loading = false;
+          })
     },
     getModelStructure(modelName, endpoint) {
       const api = new Api({ apiUrl: this.apiUrl, endpoint, locale: this.locale });
-      const apiCall = api.structure()
+      return api.structure()
         .then((data) => {
-          console.log(`Received STRUCTURE DATA for ${endpoint}`);
-          console.log(`Received STRUCTURE DATA for ${endpoint}`);
-          console.log(data);
           this.modelData[modelName].structure = data;
           return data;
         });
-      return apiCall;
     },
 
     addValidationErrors(modelName, { index, errors }) {
@@ -203,7 +185,7 @@ export default defineStore('modelRepository', {
 
     removeValidationErrors(modelName, { index }) {
       let { validationErrors } = this.modelData[modelName];
-      if (index === null) {
+      if (index == null) {
         validationErrors = null;
       } else if (validationErrors !== null && typeof validationErrors === 'object' && index in validationErrors) {
         delete validationErrors[index];

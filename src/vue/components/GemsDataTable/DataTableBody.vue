@@ -1,9 +1,9 @@
 <template>
-  <tbody class="block md:table-row-group">
+  <tbody>
     <tr v-for="(row, rowIndex) in data" :key="rowIndex"
-        class="border border-gray-200" :class="getClass(row)">
+        :class="getClass(row)">
       <td v-for="(column, columnIndex) in headers" :key="`${rowIndex}_${columnIndex}`"
-          class="p-2 block md:table-cell align-top">
+          :class="{ 'table-button': isButtonColumn(column) }">
         <data-table-value-container v-for="(subColumn, subIndex) in column"
             :key="`${row.__key ?? rowIndex}_${columnIndex}_${subIndex}`"
             :raw-value="row[subColumn.name]"
@@ -31,6 +31,8 @@ const props = defineProps({
 });
 
 const { rowClasses } = useDataTableInfo();
+
+const isButtonColumn = ((column) => column.every((subColumn) => subColumn.valueComponent === 'Buttons'));
 
 const compare = ((left, comparator, right) => {
   if (comparator === '===') {
@@ -115,7 +117,6 @@ const getClass = ((row) => {
       if (result) {
         classes.push(className);
       }
-      console.log(classes);
     });
   }
 

@@ -4,13 +4,13 @@
       <div class="flex justify-between items-center">
         <ul class="pagination pagination-sm">
           <li class="page-item" :class="{disabled: isFirstPage}">
-            <span @click="setPage(1)" class="page-link">
-              << First
+            <span @click="setPage(1)" class="page-link" :title="t('data-table.pagination.first')">
+              &lt;&lt;<span class="label">{{ t('data-table.pagination.first') }}</span>
             </span>
           </li>
           <li class="page-item" :class="{disabled: isFirstPage}">
-            <span @click="setPage(1)" class="page-link">
-              < Previous
+            <span @click="setPage(page - 1)" class="page-link" :title="t('data-table.pagination.previous')">
+              &lt;<span class="label">{{ t('data-table.pagination.previous') }}</span>
             </span>
           </li>
           <li
@@ -23,20 +23,20 @@
             </span>
           </li>
           <li class="page-item" :class="{disabled: isLastPage}">
-            <span @click="setPage(page + 1)" class="page-link">
-              > Next
+            <span @click="setPage(page + 1)" class="page-link" :title="t('data-table.pagination.next')">
+              &gt;<span class="label">{{ t('data-table.pagination.next') }}</span>
             </span>
           </li>
           <li v-if="totalCount !== null" class="page-item" :class="{disabled: isLastPage}">
-            <span @click="setPage(totalPages)" class="page-link">
-              >> Last
+            <span @click="setPage(totalPages)" class="page-link" :title="t('data-table.pagination.last')">
+              &gt;&gt;<span class="label">{{ t('data-table.pagination.last') }}</span>
             </span>
           </li>
         </ul>
 
         <div class="pagination-index flex">
           <div class="per-page form-group">
-            <select v-model="selectedPerPage" class="">
+            <select v-model="selectedPerPage" class="form-control">
               <option v-for="(item, index) in perPageOptions"
                       :value="item"
                       :key="index">
@@ -45,7 +45,7 @@
             </select>
           </div>
           <div v-if="totalCount !== 0" class="progression">
-            {{ itemStart }} - {{ itemEnd }} of {{ totalCount ?? '?'}}
+            {{ t('data-table.pagination.progression', { start: itemStart, end: itemEnd, total: totalCount ?? '?' }) }}
           </div>
         </div>
       </div>
@@ -54,6 +54,7 @@
 </template>
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
   page: {
@@ -73,6 +74,8 @@ const props = defineProps({
     default: 1,
   }
 });
+
+const { t } = useI18n();
 
 const emit = defineEmits(['update:page', 'update:perPage']);
 
