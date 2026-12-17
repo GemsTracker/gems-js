@@ -150,6 +150,21 @@ const cancel = (() => {
   }
 });
 
+const getAfterSaveUrl = (url, variables) => {
+  if (url === null) {
+    return null;
+  }
+  let missing = false;
+  const result = url.replace(/\{([a-zA-Z0-9_\-]+)}/g, (_, key) => {
+    if (key in variables && variables[key] !== null) {
+      return String(variables[key]);
+    }
+    missing = true;
+    return `{${key}}`;
+  });
+  return missing ? null : result;
+};
+
 const submitting = ref(false);
 const submitInfo = ref(null);
 
@@ -165,16 +180,16 @@ const submit = (async () => {
     } else {
       response = await model.updateById(editId.value, formData.value);
     }
-    console.log(response);
     if (response !== null && 'status' in response) {
       if (response.status === 201) {
 
         if ('newId' in response) {
-          // @TODO check for primary key in structure.. otherwise fall back to assuming ID as below
-          if (response.newId.length === 1 && 'id' in formData.value) {
+          const keyNames = Object.values(structure.value).filter(item => item.key === true).map(item => item.name);
+          if (response.newId.length === 1 && keyNames.length === 1 && keyNames[0] in formData.value) {
             editId.value = response.newId[0];
-            formData.value.id = response.newId[0];
+            formData.value[keyNames[0]] = response.newId[0];
           }
+          // @TODO: multi key?
         }
 
         submitInfo.value = {
@@ -182,8 +197,11 @@ const submit = (async () => {
           status: 'success',
         };
 
-        if (props.afterSaveUrl !== null) {
-          window.location.href = props.afterSaveUrl;
+        const afterSaveUrl = getAfterSaveUrl(props.afterSaveUrl, formData.value);
+        if (afterSaveUrl !== null) {
+          setTimeout(() => {
+            window.location.href = afterSaveUrl;
+          }, 500)
         }
 
         initialFormValues.value = cloneDeep(formData.value);
