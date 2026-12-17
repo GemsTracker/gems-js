@@ -42,7 +42,6 @@ import useUrlHelper from '../../functions/urlHelper';
 import CopyToClipboardIcon from '../Util/CopyToClipboardIcon.vue';
 import ToolTip from '../Util/ToolTip.vue';
 import useTimelineTokens from '../../functions/useTimelineTokens';
-import useCopyToClipboard from '../../functions/ClipboardFunctions';
 import useModelStore from '../../stores/modelRepository';
 
 library.add(faClipboard, faEllipsis, faPen);
@@ -111,11 +110,7 @@ export default {
 
     const statusClass = computed(() => getStatusClass(props.token.status));
 
-    const { copyValueToClipboard } = useCopyToClipboard();
-
     const copyToken = (() => {
-      copyValueToClipboard(tokenDisplay.value);
-
       // const oldValue = copyTokenTooltip.value;
       copyTokenTooltip.value = `Copied token ${props.token.id}`;
     });
