@@ -5,8 +5,8 @@
         <div class="token-link col">
           <tool-tip :content="tokenTooltip">
             <a v-if="tokenLink !== null" :href="tokenLink">{{ token.focus.display }}</a>
+            <span v-else>{{ token.focus.display }}</span>
           </tool-tip>
-          <span v-if="tokenLink === null">{{ token.focus.display }}</span>
           <span class="token-display" ref="tokenDisplay">{{ token.id }}</span>
         </div>
         <div class="token-utils col-4">
