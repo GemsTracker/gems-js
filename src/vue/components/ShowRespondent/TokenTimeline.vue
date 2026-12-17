@@ -6,7 +6,7 @@
       <span v-if="carePlans !== null && carePlans.length === 0" class="info">No tracks</span>
   </div>
 </template>
-<script>
+<script setup>
 import {
   computed,
   onMounted,
@@ -18,33 +18,22 @@ import usePatientStore from '../../stores/patientStore';
 import CareplanTimelineBlock from './CareplanTimelineBlock.vue';
 import LoadingScreen from '../Util/LoadingScreen.vue';
 
-export default {
-  components: {
-    CareplanTimelineBlock, LoadingScreen,
-  },
-  setup() {
-    const carePlans = ref(null);
+const carePlans = ref(null);
 
-    const { getAllCarePlans, loading } = useCarePlanRepository();
+const { getAllCarePlans, loading } = useCarePlanRepository();
 
-    const getCarePlans = (async () => {
-      carePlans.value = await getAllCarePlans();
-    });
+const getCarePlans = (async () => {
+  carePlans.value = await getAllCarePlans();
+});
 
-    onMounted(() => {
-      getCarePlans();
-    });
+onMounted(() => {
+  getCarePlans();
+});
 
-    const patientStore = usePatientStore();
-    const patientCombi = computed(() => patientStore.patientOrganizationCombination);
-    watch(patientCombi, () => {
-      getCarePlans();
-    });
+const patientStore = usePatientStore();
+const patientCombi = computed(() => patientStore.patientOrganizationCombination);
+watch(patientCombi, () => {
+  getCarePlans();
+});
 
-    return {
-      carePlans,
-      loading,
-    };
-  },
-};
 </script>
