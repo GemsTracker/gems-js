@@ -68,7 +68,7 @@
         </div>
       </div>
     </div>
-    <div v-if="expanded" class="card-body">
+    <div v-if="expanded" ref="cardBody" class="card-body">
       <loading-screen v-if="loading === true"></loading-screen>
       <div v-if="carePlanTokens !== null" class="objecten">
         <timeline-measure-moment-block v-for="(measureMoment, index) in carePlanTokens" :key="index"
@@ -77,8 +77,8 @@
     </div>
   </div>
 </template>
-<script>
-import { computed, onMounted, ref } from 'vue';
+<script setup>
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
@@ -98,100 +98,104 @@ import ToolTip from '../Util/ToolTip.vue';
 
 library.add(faChevronDown, faChevronRight, faPencil, faRecycle, faTrashCan);
 
-export default {
-  props: {
-    carePlan: {
-      type: Object,
-      required: true,
-    },
-    open: {
-      type: Boolean,
-      default: false,
-    },
+const props = defineProps({
+  carePlan: {
+    type: Object,
+    required: true,
   },
-  components: {
-    FontAwesomeIcon, LoadingScreen, TimelineMeasureMomentBlock, ToolTip,
+  open: {
+    type: Boolean,
+    default: false,
   },
-  setup(props) {
-    const modelStore = useModelStore();
-    const currentLocale = computed(() => modelStore.locale);
-    const expanded = ref(props.open);
+});
 
-    const { getCarePlanDeleteUrl, getCarePlanEditUrl, getCarePlanUnDeleteUrl } = useUrlHelper();
+const modelStore = useModelStore();
+const currentLocale = computed(() => modelStore.locale);
+const expanded = ref(props.open);
 
-    const carePlanDeleteUrl = getCarePlanDeleteUrl(props.carePlan.id);
-    const carePlanEditUrl = getCarePlanEditUrl(props.carePlan.id);
-    const carePlanUnDeleteUrl = getCarePlanUnDeleteUrl(props.carePlan.id);
+const { getCarePlanDeleteUrl, getCarePlanEditUrl, getCarePlanUnDeleteUrl } = useUrlHelper();
 
-    const activeCarePlan = computed(() => 'status' in props.carePlan && props.carePlan.status === 'active');
+const carePlanDeleteUrl = getCarePlanDeleteUrl(props.carePlan.id);
+const carePlanEditUrl = getCarePlanEditUrl(props.carePlan.id);
+const carePlanUnDeleteUrl = getCarePlanUnDeleteUrl(props.carePlan.id);
 
-    const { t } = useI18n();
+const activeCarePlan = computed(() => 'status' in props.carePlan && props.carePlan.status === 'active');
 
-    const toggleExpand = (() => {
-      expanded.value = !expanded.value;
-    });
+const { t } = useI18n();
 
-    const { getCarePlanTokens, groupByMeasureMoment, loading } = useTokenRepository();
+const toggleExpand = (() => {
+  expanded.value = !expanded.value;
+});
 
-    const ungroupedTokens = ref(null);
-    const carePlanTokens = ref(null);
+const { getCarePlanTokens, groupByMeasureMoment, loading } = useTokenRepository();
 
-    const getGroupedCarePlanTokens = (async () => {
-      const rawCarePlanTokens = await getCarePlanTokens(props.carePlan.id);
-      // remove tokens with status unknown
-      ungroupedTokens.value = rawCarePlanTokens.filter((token) => token.status !== 'unknown');
-      carePlanTokens.value = groupByMeasureMoment(ungroupedTokens.value);
-    });
+const ungroupedTokens = ref(null);
+const carePlanTokens = ref(null);
 
-    const tokenStatusCounts = computed(() => {
-      if (ungroupedTokens.value !== null) {
-        const statusCounts = {};
-        ungroupedTokens.value.forEach((token) => {
-          if (!(token.status in statusCounts)) {
-            statusCounts[token.status] = 0;
-          }
-          statusCounts[token.status] += 1;
-        });
-        return statusCounts;
-      }
-      return null;
-    });
+const getGroupedCarePlanTokens = (async () => {
+  const rawCarePlanTokens = await getCarePlanTokens(props.carePlan.id);
+  // remove tokens with status unknown
+  ungroupedTokens.value = rawCarePlanTokens.filter((token) => token.status !== 'unknown');
+  carePlanTokens.value = groupByMeasureMoment(ungroupedTokens.value);
+});
 
-    const tokenStatusPercentages = computed(() => {
-      if (ungroupedTokens.value !== null && tokenStatusCounts.value !== null) {
-        const total = ungroupedTokens.value.length;
-        const percentages = {};
-        Object.keys(tokenStatusCounts.value).forEach((statusName) => {
-          percentages[statusName] = (tokenStatusCounts.value[statusName] / total) * 100;
-        });
-        return percentages;
-      }
-      return null;
-    });
+const cardBody = ref(null);
 
-    const startDate = computed(() => {
-      const date = new Date(props.carePlan.period.start);
-      return date.toLocaleDateString(currentLocale.value);
-    });
+const scrollToFirstOpen = () => {
+  const container = cardBody.value;
+  if (!container || container.scrollWidth  < container.clientWidth) {
+    return;
+  }
+  const target = container.querySelector('.measure-moment:has(.open, .in-progress)');
+  if (!target) {
+    return;
+  }
 
-    onMounted(() => {
-      getGroupedCarePlanTokens();
-    });
+  const padding = parseFloat(getComputedStyle(container).scrollPaddingInlineStart);
 
-    return {
-      activeCarePlan,
-      carePlanTokens,
-      carePlanDeleteUrl,
-      carePlanEditUrl,
-      carePlanUnDeleteUrl,
-      expanded,
-      loading,
-      startDate,
-      t,
-      toggleExpand,
-      tokenStatusCounts,
-      tokenStatusPercentages,
-    };
-  },
+  const offset = target.getBoundingClientRect().left - container.getBoundingClientRect().left;
+  container.scrollTo({ left: container.scrollLeft + offset - padding });
 };
+
+watch([carePlanTokens, expanded], async([tokens, isExpanded]) => {
+  if (tokens !== null && isExpanded) {
+    await nextTick();
+    scrollToFirstOpen();
+  }
+})
+
+const tokenStatusCounts = computed(() => {
+  if (ungroupedTokens.value !== null) {
+    const statusCounts = {};
+    ungroupedTokens.value.forEach((token) => {
+      if (!(token.status in statusCounts)) {
+        statusCounts[token.status] = 0;
+      }
+      statusCounts[token.status] += 1;
+    });
+    return statusCounts;
+  }
+  return null;
+});
+
+const tokenStatusPercentages = computed(() => {
+  if (ungroupedTokens.value !== null && tokenStatusCounts.value !== null) {
+    const total = ungroupedTokens.value.length;
+    const percentages = {};
+    Object.keys(tokenStatusCounts.value).forEach((statusName) => {
+      percentages[statusName] = (tokenStatusCounts.value[statusName] / total) * 100;
+    });
+    return percentages;
+  }
+  return null;
+});
+
+const startDate = computed(() => {
+  const date = new Date(props.carePlan.period.start);
+  return date.toLocaleDateString(currentLocale.value);
+});
+
+onMounted(() => {
+  getGroupedCarePlanTokens();
+});
 </script>
