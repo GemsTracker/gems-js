@@ -9,10 +9,9 @@ export default class Model {
     this.groupBy = null;
     this.loadingAll = {};
     this.loadingIds = {};
+    this.loadingStructure = null;
     this.storeOne = false;
-    this.idInUrl = true;
     this.storeAllAsId = false;
-    this.structureData = null;
     this.updating = false;
     this.inserting = false;
 
@@ -49,7 +48,7 @@ export default class Model {
       delete currentFilters.per_page;
     }
 
-    const loadingHash = this.constructor.getLoadingHash(currentFilters);
+    const loadingHash = this.constructor.getLoadingHash({ ...currentFilters, page, per_page: perPage });
     if (refresh === true
       || ((Object.keys(this.state.data).length === 0 || (!(loadingHash in this.state.data)))
         && this.loadingAll[loadingHash] === undefined)) {
@@ -60,10 +59,13 @@ export default class Model {
       loadData.perPage = perPage;
 
       this.loadingAll[loadingHash] = this.store.getModelData(this.name, loadData);
-      const returnData = await this.loadingAll[loadingHash];
+      let returnData;
+      try {
+        returnData = await this.loadingAll[loadingHash];
+      } finally {
+        delete this.loadingAll[loadingHash];
+      }
       this.afterLoad();
-
-      delete this.loadingAll[loadingHash];
 
       return returnData.data;
     }
@@ -81,10 +83,13 @@ export default class Model {
   }
 
   async getPageData(filters, page, perPage, refresh = false) {
-    filters['page'] = page;
-    filters['per_page'] = perPage;
 
-    const currentFilters = { ...filters, ...this.filters };
+    const currentFilters = {
+      ...this.filters,
+      ...filters,
+      page,
+      per_page: perPage,
+    };
 
     const loadingHash = this.constructor.getLoadingHash(currentFilters);
     if (refresh === true
@@ -97,10 +102,13 @@ export default class Model {
       loadData.perPage = perPage;
 
       this.loadingAll[loadingHash] = this.store.getModelData(this.name, loadData);
-      const returnData = await this.loadingAll[loadingHash];
+      let returnData;
+      try {
+        returnData = await this.loadingAll[loadingHash];
+      } finally {
+        delete this.loadingAll[loadingHash];
+      }
       this.afterLoad();
-
-      delete this.loadingAll[loadingHash];
 
       return returnData;
     }
@@ -148,7 +156,12 @@ export default class Model {
         loadData.id = id;
 
         this.loadingIds[id] = this.store.getModelData(this.name, loadData);
-        const { data } = await this.loadingIds[id];
+        let data;
+        try {
+          ({ data } = await this.loadingIds[id]);
+        } finally {
+          delete this.loadingIds[id];
+        }
 
         // delete this.loadingIds[id];
         if (data === null) {
@@ -164,6 +177,9 @@ export default class Model {
 
       if (this.loadingIds[id] !== undefined) {
         const { data } = await this.loadingIds[id];
+        if (data === null) {
+          return data;
+        }
         if (!this.storeOne) {
           if (!this.storeAllAsId) {
             return data[id];
@@ -231,11 +247,29 @@ export default class Model {
 
       await structurePromise;
     }
+    if (this.state.structure == null) {
+      if (this.loadingStructure === null) {
+        this.loadingStructure = this.store.getModelStructure(this.name, this.endpoint)
+            .finally(() => {
+              this.loadingStructure = null;
+            });
+      }
+      await this.loadingStructure;
+    }
     return this.state.structure;
   }
 
   clear() {
-    this.store.clearModelData(this.name, this.initialState);
+    this.store.clearModelData(this.name, structuredClone(this.initialState));
+    this.loadingAll = {};
+    this.loadingIds = {};
+  }
+
+  invalidateState() {
+    if (this.state) {
+      this.state.data = {};
+      this.state.headers = {};
+    }
   }
 
   async deleteById(id, data) {
@@ -243,7 +277,11 @@ export default class Model {
       endpoint: `${this.endpoint}/${id}`,
       data,
     };
-    this.updating = this.store.deleteModelData(this.name, deleteData);
+    this.updating = this.store.deleteModelData(this.name, deleteData)
+        .then((response) => {
+          this.invalidateState();
+          return response;
+        });
 
     return this.updating;
   }
@@ -253,7 +291,11 @@ export default class Model {
       endpoint: this.endpoint,
       data,
     };
-    this.inserting = this.store.insertModelData(this.name, insertData);
+    this.inserting = this.store.insertModelData(this.name, insertData)
+        .then((response) => {
+          this.invalidateState();
+          return response;
+        });
 
     return this.inserting;
   }
@@ -275,7 +317,7 @@ export default class Model {
   }
 
   init() {
-    this.store.initModelData(this.name, this.initialState);
+    this.store.initModelData(this.name, structuredClone(this.initialState));
   }
 
   get state() {
