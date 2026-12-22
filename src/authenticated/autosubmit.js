@@ -54,7 +54,9 @@ export default class Autosubmit {
 
   addSelect(form, selectElement) {
     const call = (event) => this.submitOnElement(form, selectElement, event);
-    selectElement.addEventListener('change', call);
+    //selectElement.addEventListener('change', call);
+    const isRichMultiSelect = selectElement.multiple && selectElement.classList.contains('rich-select');
+    selectElement.addEventListener(isRichMultiSelect ? 'rich-select:commit' : 'change', call);
   }
 
   submitOnChange(form, inputElement, event) {
