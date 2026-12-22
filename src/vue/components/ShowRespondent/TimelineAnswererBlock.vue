@@ -28,6 +28,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faSquareMinus, faSquarePlus } from '@fortawesome/free-solid-svg-icons';
 import useTokenRepository from '../../functions/tokenRepository';
+import useTimelineOptions from '../../functions/timelineOptions';
 import useTimelineTokens from '../../functions/useTimelineTokens';
 import TimelineToken from './TimelineToken.vue';
 import ToolTip from '../Util/ToolTip.vue';
@@ -59,5 +60,15 @@ const answererLabel = computed(() => {
 });
 
 const tokensByStatus = computed(() => groupByStatus(props.answerer.tokens));
+
+const { expandFirstOpen } = useTimelineOptions();
+
+onMounted(() => {
+  if (expandFirstOpen.value && tokensByStatus.value.filter((statusGroup) => {
+    return statusGroup.status === 'requested' || statusGroup.status === 'in-progress'
+  }).length) {
+    opened.value = true;
+  }
+})
 
 </script>

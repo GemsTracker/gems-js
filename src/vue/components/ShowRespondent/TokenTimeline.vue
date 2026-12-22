@@ -17,6 +17,19 @@ import useCarePlanRepository from '../../functions/carePlanRepository';
 import usePatientStore from '../../stores/patientStore';
 import CareplanTimelineBlock from './CareplanTimelineBlock.vue';
 import LoadingScreen from '../Util/LoadingScreen.vue';
+import {provideTimelineOptions} from '../../functions/timelineOptions';
+
+const props = defineProps({
+  expandFirstOpen: {
+    type: Boolean,
+    default: false,
+  },
+  surveyCodeAsTokenClass: {
+    type: Boolean,
+    default: false,
+  }
+});
+provideTimelineOptions(props);
 
 const carePlans = ref(null);
 

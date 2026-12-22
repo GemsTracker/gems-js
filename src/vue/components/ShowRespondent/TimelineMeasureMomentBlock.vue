@@ -31,10 +31,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  showDialog: {
-    type: Function,
-    required: true,
-  }
 });
 
 const { t } = useI18n();
