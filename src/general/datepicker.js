@@ -6,8 +6,6 @@ import localeFr from 'air-datepicker/locale/fr';
 import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { isValid, parse } from 'date-fns';
 
-import 'air-datepicker/air-datepicker.css';
-
 export default class Datepicker {
   constructor() {
     this.localeObjects = {
