@@ -89,7 +89,7 @@ export default {
   },
 };
 </script>
-<style lang="scss">
+<style>
 .comm-field-filter {
   > .form-control {
     flex-grow: 0;

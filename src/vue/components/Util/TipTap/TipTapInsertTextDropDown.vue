@@ -100,7 +100,7 @@ onClickOutside(dropDownList, () => {
   dropDownOpen.value = false;
 });
 </script>
-<style lang="scss" scoped>
+<style scoped>
 .dropdown {
   position: relative;
 }
@@ -129,13 +129,13 @@ onClickOutside(dropDownList, () => {
   }
   .dropdown-column {
     &.dropdown-key {
-      flex: 1 0 auto;      // grow, but never shrink
+      flex: 1 0 auto;
       font-weight: bold;
       white-space: nowrap;
     }
     &.dropdown-value {
-      flex: 0 1 auto;      // allowed to shrink
-      min-width: 0;        // the key fix for flexbox truncation
+      flex: 0 1 auto;
+      min-width: 0;
       margin-left: 1rem;
       overflow: hidden;
       white-space: nowrap;

@@ -88,12 +88,9 @@ watch(tokenId, async (newValue) => {
 });
 
 </script>
-<style lang="scss">
+<style>
 .find-token {
-  //--c: #ccc; /* control the color of border */
   --w: 1ch;   /* control the width for each letter */
-  //--g: 0px;   /* control the gap between letter */
-  //--b: .5px;   /* control the border */
   --n: 9;    /* control the number of letters*/
 
   .token-input {
