@@ -9,6 +9,9 @@
           </tool-tip>
           <span class="token-display" ref="tokenDisplay">{{ token.id }}</span>
         </div>
+        <span v-if="token.status === 'in-progress'" class="token-progress-label">
+          {{ t('In progress') }}
+        </span>
         <div class="token-utils col-4">
           <img v-if="tokenIconUrl" :src="tokenIconUrl" />
           <tool-tip @click="copyToken" v-if="token.status !== 'completed'"

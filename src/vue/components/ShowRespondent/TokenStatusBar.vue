@@ -15,7 +15,7 @@
       </tool-tip>
       <tool-tip :content="`${tokenStatusCounts['in-progress']} in progress`"
                 v-if="'in-progress' in tokenStatusCounts"
-                class="progress-bar bg-warning open progress-bar-striped"
+                class="tooltip-container progress-bar bg-warning in-progress progress-bar-striped"
                 :style="`width:${tokenStatusPercentages['in-progress']}%`">
           {{ tokenStatusCounts['in-progress'] }}
       </tool-tip>
