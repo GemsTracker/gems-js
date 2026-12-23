@@ -19,7 +19,7 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { computed, ref } from 'vue';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
@@ -30,34 +30,21 @@ import TimelineToken from './TimelineToken.vue';
 
 library.add(faSquareMinus, faSquarePlus);
 
-export default {
-  props: {
-    owner: {
-      type: Object,
-      required: true,
-    },
+const props = defineProps({
+  owner: {
+    type: Object,
+    required: true,
   },
-  components: {
-    FontAwesomeIcon, TimelineToken,
-  },
-  setup(props) {
-    const { groupByStatus } = useTokenRepository();
-    const opened = ref(false);
+});
 
-    const { getStatusClass } = useTimelineTokens();
+const { groupByStatus } = useTokenRepository();
+const opened = ref(false);
 
-    const toggleOpened = (() => {
-      opened.value = !opened.value;
-    });
+const { getStatusClass } = useTimelineTokens();
 
-    const tokensByStatus = computed(() => groupByStatus(props.owner.tokens));
+const toggleOpened = (() => {
+  opened.value = !opened.value;
+});
 
-    return {
-      getStatusClass,
-      opened,
-      toggleOpened,
-      tokensByStatus,
-    };
-  },
-};
+const tokensByStatus = computed(() => groupByStatus(props.owner.tokens));
 </script>

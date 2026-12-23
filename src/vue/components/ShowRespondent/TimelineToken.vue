@@ -1,15 +1,16 @@
 <template>
-  <div class="token-item card" :class="statusClass">
+  <div class="token-item card" :class="tokenClasses">
     <div class="token-border">
       <div class="tokenwrapper row">
         <div class="token-link col">
           <tool-tip :content="tokenTooltip">
             <a v-if="tokenLink !== null" :href="tokenLink">{{ token.focus.display }}</a>
+            <span v-else>{{ token.focus.display }}</span>
           </tool-tip>
-          <span v-if="tokenLink === null">{{ token.focus.display }}</span>
           <span class="token-display" ref="tokenDisplay">{{ token.id }}</span>
         </div>
         <div class="token-utils col-4">
+          <img v-if="tokenIconUrl" :src="tokenIconUrl" />
           <tool-tip @click="copyToken" v-if="token.status !== 'completed'"
             data-bs-toggle="tooltip"
             :data-bs-title="copyTokenTooltip" class="icon">
@@ -31,7 +32,7 @@
     </div>
   </div>
 </template>
-<script>
+<script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { library } from '@fortawesome/fontawesome-svg-core';
@@ -42,95 +43,91 @@ import useUrlHelper from '../../functions/urlHelper';
 import CopyToClipboardIcon from '../Util/CopyToClipboardIcon.vue';
 import ToolTip from '../Util/ToolTip.vue';
 import useTimelineTokens from '../../functions/useTimelineTokens';
-import useCopyToClipboard from '../../functions/ClipboardFunctions';
 import useModelStore from '../../stores/modelRepository';
+import useTimelineOptions from '../../functions/timelineOptions';
 
 library.add(faClipboard, faEllipsis, faPen);
 
-export default {
-  props: {
-    token: {
-      type: Object,
-      required: true,
-    },
+const props = defineProps({
+  token: {
+    type: Object,
+    required: true,
   },
-  components: {
-    CopyToClipboardIcon, FontAwesomeIcon, ToolTip,
-  },
-  setup(props) {
-    const { t } = useI18n();
+});
+const { t } = useI18n();
 
-    const { getStatusClass } = useTimelineTokens();
-    const modelStore = useModelStore();
-    const currentLocale = computed(() => modelStore.locale);
-    const tokenDisplay = ref(null);
-    const copyTokenTooltip = ref(t('Copy token to clipboard'));
+const { getStatusClass } = useTimelineTokens();
+const modelStore = useModelStore();
+const currentLocale = computed(() => modelStore.locale);
+const tokenDisplay = ref(null);
+const copyTokenTooltip = ref(t('Copy token to clipboard'));
 
-    const {
-      getTokenAnswerUrl,
-      getTokenCorrectUrl,
-      getTokenEditUrl,
-      getTokenShowUrl,
-    } = useUrlHelper();
-    const tokenAnswerUrl = getTokenAnswerUrl(props.token.id, props.token.carePlanId);
-    const tokenCorrectUrl = getTokenCorrectUrl(props.token.id, props.token.carePlanId);
-    const tokenEditUrl = getTokenEditUrl(props.token.id, props.token.carePlanId);
-    const tokenShowUrl = getTokenShowUrl(props.token.id, props.token.carePlanId);
+const {
+  getTokenAnswerUrl,
+  getTokenCorrectUrl,
+  getTokenEditUrl,
+  getTokenShowUrl,
+} = useUrlHelper();
+const tokenAnswerUrl = getTokenAnswerUrl(props.token.id, props.token.carePlanId);
+const tokenCorrectUrl = getTokenCorrectUrl(props.token.id, props.token.carePlanId);
+const tokenEditUrl = getTokenEditUrl(props.token.id, props.token.carePlanId);
+const tokenShowUrl = getTokenShowUrl(props.token.id, props.token.carePlanId);
 
-    const tokenLink = computed(() => {
-      if (props.token.status === 'in-progress' || props.token.status === 'requested') {
-        if (props.token.ownerType === 'Organization') {
-          return props.token.surveyUrl;
-        }
-        return tokenShowUrl;
-      }
-      if (props.token.status === 'draft' || props.token.status === 'rejected') {
-        return tokenEditUrl;
-      }
-      if (props.token.status === 'completed') {
-        return tokenAnswerUrl;
-      }
-      return null;
-    });
+const getTokenInfo = (token, type) => token.info?.find((info) => info.type === type)?.value ?? null;
 
-    const tokenTooltip = computed(() => {
-      if (props.token.statusDescription) {
-        return props.token.statusDescription;
-      }
-    });
-    // const tokenTooltip = computed(() => {
-    //   if (props.token.status === 'in-progress' || props.token.status === 'requested') {
-    //     if ('executionPeriod' in props.token && 'end' in props.token.executionPeriod && props.token.executionPeriod.end !== null) {
-    //       const date = new Date(props.token.executionPeriod.end);
-    //       return t('Open until') + ' ' + date.toLocaleDateString(currentLocale.value);
-    //     }
-    //     return null;
-    //   }
-    //   return null;
-    // });
+const tokenIconUrl = computed(() => {
+  return getTokenInfo(props.token, 'roundIcon');
+});
 
-    const statusClass = computed(() => getStatusClass(props.token.status));
+const surveyCode = computed(() => getTokenInfo(props.token, 'surveyCode'));
 
-    const { copyValueToClipboard } = useCopyToClipboard();
+const tokenLink = computed(() => {
+  if (props.token.status === 'in-progress' || props.token.status === 'requested') {
+    if (props.token.ownerType === 'Organization') {
+      return props.token.surveyUrl;
+    }
+    return tokenShowUrl;
+  }
+  if (props.token.status === 'draft' || props.token.status === 'rejected') {
+    return tokenEditUrl;
+  }
+  if (props.token.status === 'completed') {
+    return tokenAnswerUrl;
+  }
+  return null;
+});
 
-    const copyToken = (() => {
-      copyValueToClipboard(tokenDisplay.value);
+const tokenTooltip = computed(() => {
+  if (props.token.statusDescription) {
+    return props.token.statusDescription;
+  }
+});
+// const tokenTooltip = computed(() => {
+//   if (props.token.status === 'in-progress' || props.token.status === 'requested') {
+//     if ('executionPeriod' in props.token && 'end' in props.token.executionPeriod && props.token.executionPeriod.end !== null) {
+//       const date = new Date(props.token.executionPeriod.end);
+//       return t('Open until') + ' ' + date.toLocaleDateString(currentLocale.value);
+//     }
+//     return null;
+//   }
+//   return null;
+// });
 
-      // const oldValue = copyTokenTooltip.value;
-      copyTokenTooltip.value = `Copied token ${props.token.id}`;
-    });
+const statusClass = computed(() => getStatusClass(props.token.status));
 
-    return {
-      copyToken,
-      copyTokenTooltip,
-      statusClass,
-      t,
-      tokenCorrectUrl,
-      tokenDisplay,
-      tokenLink,
-      tokenShowUrl,
-      tokenTooltip,
-    };
-  },
-};
+const { surveyCodeAsTokenClass } = useTimelineOptions();
+
+const tokenClasses = computed(() => {
+  const classes = [statusClass.value];
+  if (surveyCodeAsTokenClass.value && surveyCode.value !== null) {
+    classes.push(surveyCode.value);
+  }
+
+  return classes.join(' ');
+});
+
+const copyToken = (() => {
+  // const oldValue = copyTokenTooltip.value;
+  copyTokenTooltip.value = `Copied token ${props.token.id}`;
+});
 </script>

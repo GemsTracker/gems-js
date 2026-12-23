@@ -2,6 +2,7 @@ import { computed } from 'vue';
 // import useValidate from 'vue-tiny-validate';
 import useValidate from './validate';
 import { required } from './validators';
+import { useI18n } from 'vue-i18n';
 
 const useGemsFormFunctions = ((structureData, formData) => {
   const getInitialFormValues = (() => {
@@ -24,6 +25,7 @@ const useGemsFormFunctions = ((structureData, formData) => {
 
   const getRulesForStructure = ((structure) => {
     const rules = {};
+    const { t } = useI18n();
     if (structure !== null) {
       Object.values(structure).forEach((structureRow) => {
         if ('required' in structureRow && structureRow.required === true
@@ -33,7 +35,7 @@ const useGemsFormFunctions = ((structureData, formData) => {
             {
               name: 'required',
               test: required,
-              message: 'Value is required and can\'t be empty',
+              message: t("validation.required", {name: structureRow.label ?? structureRow.name ?? 'Value'}),
             },
           ];
         }

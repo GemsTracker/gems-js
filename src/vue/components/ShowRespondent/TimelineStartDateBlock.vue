@@ -7,40 +7,30 @@
     </template>
   </div>
 </template>
-<script>
+<script setup>
 import { computed } from 'vue';
 import useTokenRepository from '../../functions/tokenRepository';
 import TimelineAnswererBlock from './TimelineAnswererBlock.vue';
 import useDateFunctions from '../../functions/DateFunctions';
 
-export default {
-  props: {
-    startDate: {
-      type: Object,
-      required: true,
-    },
-  }, 
-  components: {
-    TimelineAnswererBlock,
+const props = defineProps({
+  startDate: {
+    type: Object,
+    required: true,
   },
-  setup(props) {
-    const { groupByAnswerer } = useTokenRepository();
+});
 
-    const { formatJsonDate } = useDateFunctions();
+const { groupByAnswerer } = useTokenRepository();
 
-    const displayDate = computed(() => {
-      if (props.startDate.start !== null) {
-        return formatJsonDate(props.startDate.start);
-      }
-      return null;
-    });
+const { formatJsonDate } = useDateFunctions();
 
-    const tokens = computed(() => groupByAnswerer(props.startDate.tokens));
+const displayDate = computed(() => {
+  if (props.startDate.start !== null) {
+    return formatJsonDate(props.startDate.start);
+  }
+  return null;
+});
 
-    return {
-      displayDate,
-      tokens,
-    };
-  },
-};
+const tokens = computed(() => groupByAnswerer(props.startDate.tokens));
+
 </script>

@@ -6,7 +6,7 @@
       <span v-if="carePlans !== null && carePlans.length === 0" class="info">No tracks</span>
   </div>
 </template>
-<script>
+<script setup>
 import {
   computed,
   onMounted,
@@ -17,34 +17,36 @@ import useCarePlanRepository from '../../functions/carePlanRepository';
 import usePatientStore from '../../stores/patientStore';
 import CareplanTimelineBlock from './CareplanTimelineBlock.vue';
 import LoadingScreen from '../Util/LoadingScreen.vue';
+import {provideTimelineOptions} from '../../functions/timelineOptions';
 
-export default {
-  components: {
-    CareplanTimelineBlock, LoadingScreen,
+const props = defineProps({
+  expandFirstOpen: {
+    type: Boolean,
+    default: false,
   },
-  setup() {
-    const carePlans = ref(null);
+  surveyCodeAsTokenClass: {
+    type: Boolean,
+    default: false,
+  }
+});
+provideTimelineOptions(props);
 
-    const { getAllCarePlans, loading } = useCarePlanRepository();
+const carePlans = ref(null);
 
-    const getCarePlans = (async () => {
-      carePlans.value = await getAllCarePlans();
-    });
+const { getAllCarePlans, loading } = useCarePlanRepository();
 
-    onMounted(() => {
-      getCarePlans();
-    });
+const getCarePlans = (async () => {
+  carePlans.value = await getAllCarePlans();
+});
 
-    const patientStore = usePatientStore();
-    const patientCombi = computed(() => patientStore.patientOrganizationCombination);
-    watch(patientCombi, () => {
-      getCarePlans();
-    });
+onMounted(() => {
+  getCarePlans();
+});
 
-    return {
-      carePlans,
-      loading,
-    };
-  },
-};
+const patientStore = usePatientStore();
+const patientCombi = computed(() => patientStore.patientOrganizationCombination);
+watch(patientCombi, () => {
+  getCarePlans();
+});
+
 </script>

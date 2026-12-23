@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="batch-runner">
     <h3 v-if="title">{{ title }}</h3>
     <div v-if="batchCount === 0" class="alert alert-info">
       {{ translations.empty }}

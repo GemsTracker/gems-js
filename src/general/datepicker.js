@@ -3,7 +3,7 @@ import localeEn from 'air-datepicker/locale/en';
 import localeNl from 'air-datepicker/locale/nl';
 import localeDe from 'air-datepicker/locale/de';
 import localeFr from 'air-datepicker/locale/fr';
-import { createPopper } from '@popperjs/core';
+import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { isValid, parse } from 'date-fns';
 
 export default class Datepicker {
@@ -32,33 +32,30 @@ export default class Datepicker {
           $pointer,
           done,
         }) {
-          const popper = createPopper($target, $datepicker, {
+          const update = () => computePosition($target, $datepicker, {
             placement: 'bottom',
-            modifiers: [
-              {
-                name: 'flip',
-                options: {
-                  padding: {
-                    top: 64,
-                  },
-                },
-              },
-              {
-                name: 'offset',
-                options: {
-                  offset: [0, 10],
-                },
-              },
-              {
-                name: 'arrow',
-                options: {
-                  element: $pointer,
-                },
-              },
+            middleware: [
+                offset(10),
+                flip({ padding: {top: 64 }}),
+                shift(),
+                arrow({ element: $pointer }),
             ],
+          }).then(({
+            x, y, placement, middlewareData,
+          }) => {
+            $datepicker.setAttribute('data-popper-placement', placement);
+            Object.assign($datepicker.style, { left: `${x}px`, top: `${y}px`});
+            const { x: pointerX, y: pointerY } = middlewareData.arrow || {};
+            Object.assign($pointer.style, {
+              left: pointerX != null ? `${pointerX}px` : '',
+              top: pointerY != null ? `${pointerY}px` : '',
+            });
           });
+
+          const cleanup = autoUpdate($target, $datepicker, update);
+
           return function completeHide() {
-            popper.destroy();
+            cleanup();
             done();
           };
         },

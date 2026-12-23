@@ -13,10 +13,10 @@
           <table class="browser table table-striped table-bordered table-hover table-condensed">
             <thead>
               <tr>
-                <th>Survey</th>
-                <th>Track</th>
-                <th>Assigned to</th>
-                <th>Measure(d) on</th>
+                <th>{{ t('Survey') }}</th>
+                <th>{{ t('Track') }}</th>
+                <th>{{ t('Assigned to') }}</th>
+                <th>{{ t('Measure(d) on') }}</th>
                 <th></th>
                 <th></th>
               </tr>
@@ -32,59 +32,49 @@
     <span v-if="groupedTokens !== null && groupedTokens.length === 0" class="info">No tracks</span>
   </div>
 </template>
-<script>
+<script setup>
 import {
   computed,
   onMounted,
   ref,
   watch,
 } from 'vue';
+
 import useTokenRepository from '../../functions/tokenRepository';
 import LoadingScreen from '../Util/LoadingScreen.vue';
 import TokenRow from './TokenRow.vue';
 import usePatientStore from '../../stores/patientStore';
+import { useI18n } from 'vue-i18n';
 
-export default {
-  components: {
-    LoadingScreen, TokenRow,
-  },
-  setup() {
-    const currentTab = ref(0);
-    const tokenData = ref(null);
-    const { getAllTokens, groupByMeasureMoment, loading } = useTokenRepository();
+const { t } = useI18n();
 
-    const getTokens = (async () => {
-      tokenData.value = await getAllTokens();
-    });
+const currentTab = ref(0);
+const tokenData = ref(null);
+const { getAllTokens, groupByMeasureMoment, loading } = useTokenRepository();
 
-    const groupedTokens = computed(() => {
-      if (tokenData.value !== null) {
-        return groupByMeasureMoment(tokenData.value);
-      }
-      return null;
-    });
+const getTokens = (async () => {
+  tokenData.value = await getAllTokens();
+});
 
-    const changeTab = ((tabIndex) => {
-      currentTab.value = tabIndex;
-    });
+const groupedTokens = computed(() => {
+  if (tokenData.value !== null) {
+    return groupByMeasureMoment(tokenData.value);
+  }
+  return null;
+});
 
-    onMounted(async () => {
-      getTokens();
-    });
+const changeTab = ((tabIndex) => {
+  currentTab.value = tabIndex;
+});
 
-    const patientStore = usePatientStore();
-    const patientCombi = computed(() => patientStore.patientOrganizationCombination);
-    watch(patientCombi, () => {
-      getTokens();
-    });
+onMounted(async () => {
+  getTokens();
+});
 
-    return {
-      changeTab,
-      currentTab,
-      groupedTokens,
-      loading,
-      tokenData,
-    };
-  },
-};
+const patientStore = usePatientStore();
+const patientCombi = computed(() => patientStore.patientOrganizationCombination);
+
+watch(patientCombi, () => {
+  getTokens();
+});
 </script>
