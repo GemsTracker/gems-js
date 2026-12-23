@@ -3,77 +3,66 @@
     <div :class="loaderClass"></div>
   </div>
 </template>
-<script>
+<script setup>
 import { computed } from 'vue';
 
-export default {
-  props: {
-    size: {
-      type: String,
-      required: false,
-      default: '40px',
-    },
-    color: {
-      type: String,
-      required: false,
-      default: null,
-    },
+const props = defineProps({
+  size: {
+    type: String,
+    required: false,
+    default: '40px',
   },
-  setup(props) {
-    const loaderContainerStyle = computed(() => `width: ${props.size}; height: ${props.size}`);
-
-    const loaderClass = computed(() => {
-      const classNames = ['loader'];
-      if (props.color !== null) {
-        classNames.push(props.color);
-      }
-      return classNames.join(' ');
-    });
-
-    return {
-      loaderClass,
-      loaderContainerStyle,
-    };
+  color: {
+    type: String,
+    required: false,
+    default: null,
   },
-};
+});
+const loaderContainerStyle = computed(() => `width: ${props.size}; height: ${props.size}`);
+
+const loaderClass = computed(() => {
+  const classNames = ['loader'];
+  if (props.color !== null) {
+    classNames.push(props.color);
+  }
+  return classNames.join(' ');
+});
 </script>
-<style lang="scss">
+<style>
 
 @keyframes spinner {
   to {transform: rotate(360deg);}
 }
 
-$loader-size: 100%;
-$loader-color: #07d;
 .loader-container {
   display: inline-block;
 }
 .loader {
   position: relative;
-  height: $loader-size;
+  height: 100%;
   &:before {
     content: '';
     box-sizing: border-box;
     position: absolute;
     top: 50%;
     left: 50%;
-    width: $loader-size;
-    height: $loader-size;
+    width: 100%;
+    height: 100%;
     margin-top: -10px;
     margin-left: -10px;
     border-radius: 50%;
-    border-top: 2px solid $loader-color;
+    border-top: 2px solid var(--loader-color, #07d);
     border-right: 2px solid transparent;
     animation: spinner .6s linear infinite;
   }
-  &.white:before {
-    border-top-color: white;
+  &.white {
+    --loader-color: white;
   }
-  &.black:before {
-    border-top-color: black;
+  &.black {
+    --loader-color: black;
   }
-  &.gray:before {
-    border-top-color: rgb(100,100,100);
+  &.gray {
+    --loader-color: rgb(100,100,100);
   }
 }
 </style>

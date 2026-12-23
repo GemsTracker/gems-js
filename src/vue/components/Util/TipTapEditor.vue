@@ -77,7 +77,7 @@ watch(() => props.modelValue, (newValue) => {
 });
 
 </script>
-<style lang="scss">
+<style>
 
 .rte-editor {
   background: white;

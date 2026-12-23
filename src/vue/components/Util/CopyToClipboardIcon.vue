@@ -96,7 +96,7 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped>
+<style scoped>
   .copy-to-clipboard {
     transition: none;
     cursor: pointer;

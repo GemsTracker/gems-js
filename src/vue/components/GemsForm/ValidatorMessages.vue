@@ -50,7 +50,7 @@ export default {
   },
 };
 </script>
-<style scoped lang="scss">
+<style scoped>
   .errors {
     display: inline-block;
     margin-left: 2rem;
