@@ -40,6 +40,10 @@ const props = defineProps({
     type: Array,
     default: null,
   },
+  structure: {
+    type: Object,
+    default: null,
+  },
 });
 
 const { getModelRepository } = useGetModelRepository();
@@ -51,6 +55,10 @@ const structure = ref({});
 const tableData = ref([]);
 
 const getEndpointStructure = (async () => {
+  if (props.structure !== null) {
+    structure.value = props.structure;
+    return;
+  }
   const modelStructure = await model.structure();
   if (modelStructure) {
     structure.value = modelStructure;
@@ -63,7 +71,7 @@ const headers = computed(() => {
     props.headers.forEach((headerItem) => {
       if (typeof headerItem === 'string') {
         if (headerItem in structure.value) {
-          headerItems.push(structure.value);
+          headerItems.push(structure.value[headerItem]);
         } else {
           headerItems.push({
             name: headerItem,

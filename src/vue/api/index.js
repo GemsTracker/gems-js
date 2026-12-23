@@ -47,18 +47,20 @@ export default class Api {
     return this.client.delete(`/${this.endpoint}`, { data })
       .then((response) => response.data).catch((error) => {
         console.log(error);
-        console.log(error.response.data);
+        console.log(error.response?.data);
       });
   }
 
   insert(data) {
     // console.log(`INSERTING: ${this.endpoint}`, data);
-    const { endpoint } = this;
     return this.client.post(`/${this.endpoint}`, data)
       .then((response) => response)
       .catch((error) => {
         console.log(error);
-        console.log(error.response.data);
+        console.log(error.response?.data);
+        if (!errorr.response) {
+          throw error;
+        }
         return error.response;
       });
   }
@@ -101,7 +103,6 @@ export default class Api {
   }
 
   structure() {
-    console.log(`${this.url}/${this.endpoint}/structure`);
     return this.client.get(`/${this.endpoint}/structure`)
       .then((response) => response.data).catch((e) => {
         console.log(e);
@@ -109,14 +110,15 @@ export default class Api {
   }
 
   update(data, filters = null) {
-    console.log(`UPDATING: ${this.url}/${this.endpoint}?${this.constructor.getTextFilters(filters)}`, data);
-    console.log(filters);
     return this.client.patch(`/${this.endpoint}`, data, {
       params: filters,
     })
         .then((response) => response).catch((error) => {
           console.log(error);
-          console.log(error.response.data);
+          console.log(error.response?.data);
+          if (!error.response) {
+            throw error;
+          }
           return error.response;
         });
   }

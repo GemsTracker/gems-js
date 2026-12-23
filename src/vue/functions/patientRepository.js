@@ -16,14 +16,22 @@ const usePatientRepository = (() => {
 
   const patientData = ref(null);
 
-  const getPatientData = (async () => {
+  let requestId = 0;
+
+  const getPatientData = async () => {
+    const currentRequest = ++requestId;
     loading.value = true;
-    patientData.value = await patientModel.find();
-    loading.value = false;
-    return patientData.value;
-  });
+    try {
+      const result = await patientModel.find();
+      if (currentRequest === requestId) patientData.value = result;
+      return result;
+    } finally {
+      if (currentRequest === requestId) loading.value = false;
+    }
+  };
 
   watch(patientOrgCombination, () => {
+    patientData.value = null;
     getPatientData();
   });
 
@@ -181,12 +189,7 @@ const usePatientRepository = (() => {
     if (patientData.value && 'telecom' in patientData.value) {
       return patientData.value.telecom
         .filter((telecomItem) => 'system' in telecomItem && telecomItem.system === 'phone')
-        .sort((telecomItem) => {
-          if (telecomItem.use === 'mobile') {
-            return -1;
-          }
-          return 1;
-        });
+          .sort((a, b) => (b.use === 'mobile') - (a.use === 'mobile'));
     }
     return [];
   });
